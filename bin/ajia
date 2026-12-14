@@ -18,15 +18,18 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import uuid
 from collections import Counter
+from collections.abc import Sequence
+from functools import lru_cache
 from urllib.parse import urlencode, urlparse
 from urllib.request import Request, urlopen
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-VERSION = "0.2.4"
+VERSION = "0.2.5"
 REPO_ROOT = Path(__file__).resolve().parent.parent
 POLICY = (
     "Prefer an installed native skill when it matches. Core triggers: "
@@ -1166,7 +1169,7 @@ def dense_scores(
 
 
 def normalized_body_scores(
-    query_tokens: list[str], records: list[dict[str, Any]]
+    query_tokens: Sequence[str], records: list[dict[str, Any]]
 ) -> list[float]:
     if not records:
         return []
@@ -1408,10 +1411,11 @@ def search_catalog(
     cwd: str | None = None,
 ) -> list[dict[str, Any]]:
     records = dedupe_records(load_catalog(home, quiet=quiet))
-    q = query.strip().lower()
+    q = normalize_match_text(query.strip())
     if not q:
         return []
-    tokens = [t for t in re.split(r"[^a-z0-9\u4e00-\u9fff]+", q) if t]
+    tokens = list(dict.fromkeys(tokenize(q)))
+    routing_skills = load_routing(home)["skills"]
     dense = dense_scores(home, records, query)
     dense_rank_map: dict[int, int] = {}
     dense_top: set[int] = set()
@@ -1424,6 +1428,7 @@ def search_catalog(
             id(records[index]) for index in dense_order[: max(12, limit * 4)]
         }
     scored: list[tuple[int, dict[str, Any], str]] = []
+    precise_matches: set[str] = set()
     allowed_sources = set(profile_config(home).get("sources", ["*"]))
     for record in records:
         source_id = record.get("source", {}).get("id", "")
@@ -1431,9 +1436,9 @@ def search_catalog(
             continue
         if "*" not in allowed_sources and source_id not in allowed_sources:
             continue
-        name = str(record.get("name", "")).lower()
-        description = str(record.get("description", "")).lower()
-        record_id = str(record.get("id", "")).lower()
+        name = normalize_match_text(str(record.get("name", "")))
+        description = normalize_match_text(str(record.get("description", "")))
+        record_id = normalize_match_text(str(record.get("id", "")))
         score = 0
         reasons: list[str] = []
         if q == name:
@@ -1457,6 +1462,24 @@ def search_catalog(
                 reasons.append(f"desc:{token}")
             if token in record_id:
                 score += 2
+        metadata = routing_skills.get(record["id"]) or routing_skills.get(record["name"]) or {}
+        triggers = metadata.get("triggers") or {}
+        aliases = triggers.get("keywords") or []
+        examples = (metadata.get("examples") or {}).get("positive") or []
+        veto = match_negative(q, metadata.get("negative_triggers", []))
+        if veto and veto.get("severity") == "veto":
+            continue
+        if matching_trigger_regex(triggers.get("regex") or [], q):
+            score += 40
+            reasons.append("capability rule")
+            precise_matches.add(record_id)
+        if aliases or examples:
+            if any(keyword_matches(normalize_match_text(str(alias)), q) for alias in aliases):
+                score += 6
+                reasons.append("capability keyword")
+            if q in {normalize_match_text(str(example)) for example in examples}:
+                score += 30
+                reasons.append("capability example")
         if score == 0 and id(record) not in dense_top:
             continue
         score += min(int(record.get("use_count", 0) or 0), 10)
@@ -1514,7 +1537,12 @@ def search_catalog(
                     rrf += 1.0 / (60 + dense_rank + 1)
                     tags.append("dense")
                 fused.append((rrf, score, record, reason, tags))
-            fused.sort(key=lambda item: (-item[0], -item[1], item[2].get("name", "")))
+            fused.sort(key=lambda item: (
+                normalize_match_text(item[2]["id"]) not in precise_matches,
+                -item[0],
+                -item[1],
+                item[2].get("name", ""),
+            ))
             scored = [
                 (score, record, reason + (", " + ", ".join(tags) if tags else ""))
                 for _, score, record, reason, tags in fused
@@ -1650,15 +1678,30 @@ TRIVIAL = {"ok", "okay", "thanks", "thank you", "got it", "yes", "no", "continue
 CONTROL_PREFIXES = ("stop", "wait", "pause", "hold on", "cancel", "never mind", "abort")
 
 
-def tokenize(text: str) -> list[str]:
-    return [
-        token
-        for token in re.findall(r"[a-z0-9\u4e00-\u9fff]+", text.lower())
-        if token not in STOPWORDS and len(token) > 1
-    ]
+def normalize_match_text(text: str) -> str:
+    return unicodedata.normalize("NFKC", text).casefold()
 
 
-def bm25(query_tokens: list[str], docs: list[list[str]]) -> list[float]:
+def keyword_matches(keyword: str, query: str) -> bool:
+    if not keyword:
+        return False
+    if re.search(r"[\u4e00-\u9fff]", keyword):
+        return keyword in query
+    return bool(re.search(r"(?<![a-z0-9_])" + re.escape(keyword) + r"(?![a-z0-9_])", query))
+
+
+@lru_cache(maxsize=512)
+def tokenize(text: str) -> tuple[str, ...]:
+    tokens = []
+    for token in re.findall(r"[^\W_\u4e00-\u9fff]+|[\u4e00-\u9fff]+", normalize_match_text(text)):
+        if token not in STOPWORDS and len(token) > 1:
+            tokens.append(token)
+        if len(token) > 2 and re.fullmatch(r"[\u4e00-\u9fff]+", token):
+            tokens.extend(dict.fromkeys(token[i:i + 2] for i in range(len(token) - 1)))
+    return tuple(tokens)
+
+
+def bm25(query_tokens: Sequence[str], docs: list[list[str]]) -> list[float]:
     if not docs or not query_tokens:
         return [0.0] * len(docs)
     n = len(docs)
@@ -1697,6 +1740,16 @@ def load_routing(home: Path) -> dict[str, Any]:
             data.get("global_negative_triggers", [])
         )
     return merged
+
+
+def matching_trigger_regex(patterns: list[str], query: str) -> str | None:
+    for pattern in patterns:
+        try:
+            if re.search(pattern, query, re.I):
+                return pattern
+        except re.error:
+            continue
+    return None
 
 
 def match_negative(query: str, rules: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -1756,7 +1809,8 @@ def route_skill(
     routing = load_routing(home)
     profile = profile_config(home)
     routing_cfg = profile.get("routing", {}) or {}
-    global_hit = match_negative(query, routing.get("global_negative_triggers", []))
+    q_lower = normalize_match_text(query)
+    global_hit = match_negative(q_lower, routing.get("global_negative_triggers", []))
     if global_hit and global_hit.get("severity") == "veto":
         result["reason"] = f"global veto: {global_hit.get('pattern')}"
         return result
@@ -1774,10 +1828,11 @@ def route_skill(
         }
 
     candidates: list[dict[str, Any]] = []
-    q_lower = query.lower()
+    allowed_sources = set(profile.get("sources", ["*"]))
     context_dir = Path(cwd).expanduser().resolve() if cwd else Path.cwd()
     for record in records:
-        if not profile_allows_source(home, record.get("source", {}).get("id", "")):
+        source_id = record.get("source", {}).get("id", "")
+        if "*" not in allowed_sources and source_id not in allowed_sources:
             continue
         meta = (
             routing["skills"].get(record["id"])
@@ -1793,7 +1848,7 @@ def route_skill(
         host_fit = meta.get("host_fit")
         if host and host_fit and "*" not in host_fit and host not in host_fit:
             continue
-        local_hit = match_negative(query, meta.get("negative_triggers", []))
+        local_hit = match_negative(q_lower, meta.get("negative_triggers", []))
         if local_hit and local_hit.get("severity") == "veto":
             continue
 
@@ -1812,21 +1867,17 @@ def route_skill(
         rule = 0.0
         reasons: list[str] = []
         for phrase in phrases:
-            if phrase.lower() in q_lower:
+            if keyword_matches(normalize_match_text(phrase), q_lower):
                 rule = 1.0
                 reasons.append(f"phrase:{phrase}")
                 break
         if rule < 1.0:
-            for pattern in regexes:
-                try:
-                    if re.search(pattern, query, re.I):
-                        rule = 1.0
-                        reasons.append(f"regex:{pattern}")
-                        break
-                except re.error:
-                    continue
+            pattern = matching_trigger_regex(regexes, q_lower)
+            if pattern:
+                rule = 1.0
+                reasons.append(f"regex:{pattern}")
         if rule < 1.0 and keywords:
-            matched = [word for word in keywords if word.lower() in q_lower]
+            matched = [word for word in keywords if keyword_matches(normalize_match_text(word), q_lower)]
             if matched:
                 rule = 0.8 if len(matched) == len(keywords) else 0.4
                 reasons.append("keywords:" + ",".join(matched[:4]))

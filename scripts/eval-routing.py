@@ -90,21 +90,25 @@ def main() -> int:
             if expected in {candidate.get("name"), candidate.get("id")}:
                 rank = index
                 break
-        hit = 1 if expected in {selected_name, selected_id} else 0
+        decision = result.get("decision", "error")
+        hit = int(decision == "none" if expected == "none" else expected in {selected_name, selected_id})
         hits += hit
         if rank:
             reciprocal += 1.0 / rank
-        decision = result.get("decision", "error")
         if expected == "none":
             none_expected += 1
             if decision == "none":
                 none_correct += 1
-        elif decision in {"inject", "native"}:
+        if decision in {"inject", "native"}:
             inject_count += 1
             inject_correct += hit
         rows.append(
             {
                 "query": case["query"],
+                "group": case.get("group"),
+                "expected_decision": case.get("decision"),
+                "reason": result.get("reason"),
+                "candidates": candidates[:2],
                 "expected": expected,
                 "selected": selected_name,
                 "decision": decision,
@@ -127,6 +131,10 @@ def main() -> int:
     )
     summary = {
         "cases": total,
+        "wrong_automatic_choices": inject_count - inject_correct,
+        "correct_automatic_choices": inject_correct,
+        "suggestions": sum(row["decision"] == "suggest" for row in rows),
+        "actionable_misses": sum(row["expected"] != "none" and not row["hit"] for row in rows),
         "hit_at_1": round(hits / total, 3) if total else 0.0,
         "mrr": round(reciprocal / total, 3) if total else 0.0,
         "inject_precision": round(inject_correct / inject_count, 3) if inject_count else 0.0,
@@ -136,6 +144,16 @@ def main() -> int:
         "p95_latency_ms": round(p95, 1),
         "avg_context_tokens": round(context_tokens, 1),
     }
+
+    groups = sorted({row["group"] for row in rows if row["group"]})
+    if groups:
+        summary["groups"] = {
+            group: {
+                "cases": sum(row["group"] == group for row in rows),
+                "correct": sum(row["hit"] for row in rows if row["group"] == group),
+            }
+            for group in groups
+        }
 
     if args.json:
         print(json.dumps({"summary": summary, "rows": rows}, indent=2, ensure_ascii=False))
@@ -149,7 +167,10 @@ def main() -> int:
                     f"{(row['selected'] or '-')[:24]:24} {row['decision']:9} {row['query']}"
                 )
         print(json.dumps(summary, indent=2))
-    return 0 if hits == total else 1
+    return 0 if hits == total and all(
+        not row["expected_decision"] or row["decision"] == row["expected_decision"]
+        for row in rows
+    ) else 1
 
 
 if __name__ == "__main__":

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "anthropic-review/pptx",
+  "name": "pptx",
+  "content_hash": "02d597a74364c7fa3b2f147e78742c576033be5c1c75481b8d9458a7fab3c899",
+  "promoted_at": "2026-12-13T22:51:49+00:00",
+  "scan": "warn",
+  "license": "Complete terms in LICENSE.txt"
+}

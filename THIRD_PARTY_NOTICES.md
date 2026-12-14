@@ -79,6 +79,12 @@ files next to its `SKILL.md`.
 - License: MIT
 - Copyright: 2026 Tencent
 
+## Anthropic — `anthropics/skills`
+
+- Source: https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/pptx
+- Used by: `skills/pptx/`
+- License: Apache-2.0 (`skills/pptx/LICENSE.txt`)
+
 ## Planned adaptations
 
 The remaining skills will adapt these MIT sources. Add their notices when the files land.

@@ -450,6 +450,7 @@ Output and interfaces:
 - `answer-me-with-html` — one-page visual HTML explainer from a short Markdown draft.
 - `impeccable` — frontend design, redesign, audit, polish, and print/PDF export.
 - `browser-skill` — drive the user's logged-in Chromium browser through `bsk`.
+- `pptx` — create, edit, and inspect PowerPoint decks and templates.
 
 The bundled third-party skills keep their upstream notices in `THIRD_PARTY_NOTICES.md`. Some need an external tool: `archify` and `answer-me-with-html` run bundled Node scripts, `impeccable` fetches its engine on first run, and `browser-skill` needs `bsk` and its browser extension.
 

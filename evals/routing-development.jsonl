@@ -1,0 +1,48 @@
+{"group": "direct", "skill": "pptx", "query": "Make a PowerPoint from these notes"}
+{"group": "direct", "skill": "pptx", "query": "Create a slide deck for the kickoff"}
+{"group": "direct", "skill": "pptx", "query": "Edit the summary in report.pptx"}
+{"group": "direct", "skill": "pptx", "query": "Make a PowerPoint presentation"}
+{"group": "direct", "skill": "pptx", "query": "Create an editable PowerPoint"}
+{"group": "direct", "skill": "pptx", "query": "Extract the notes from review.pptx"}
+{"group": "direct", "skill": "pptx", "query": "Update slide 4 in report.pptx"}
+{"group": "direct", "skill": "pptx", "query": "Convert this report to PowerPoint"}
+{"group": "paraphrase", "skill": "pptx", "query": "Turn my notes into slides"}
+{"group": "paraphrase", "skill": "pptx", "query": "Put these findings into slides"}
+{"group": "paraphrase", "skill": "pptx", "query": "Make me a deck from the minutes"}
+{"group": "paraphrase", "skill": "pptx", "query": "Turn this handout into a deck"}
+{"group": "paraphrase", "skill": "pptx", "query": "Build a deck from these results"}
+{"group": "paraphrase", "skill": "pptx", "query": "Convert these findings into slides"}
+{"group": "paraphrase", "skill": "pptx", "query": "Put the highlights into a slide deck"}
+{"group": "paraphrase", "skill": "pptx", "query": "Turn that outline into a presentation"}
+{"group": "Chinese", "skill": "pptx", "query": "把笔记做成幻灯片"}
+{"group": "Chinese", "skill": "pptx", "query": "请制作一份幻灯片"}
+{"group": "Chinese", "skill": "pptx", "query": "帮我生成幻灯片"}
+{"group": "Chinese", "skill": "pptx", "query": "修改幻灯片第3页"}
+{"group": "Chinese", "skill": "pptx", "query": "将报告转成幻灯片"}
+{"group": "Chinese", "skill": "pptx", "query": "把这份报告整理成幻灯片"}
+{"group": "Chinese", "skill": "pptx", "query": "提取幻灯片里的文字"}
+{"group": "Chinese", "skill": "pptx", "query": "更新幻灯片封面"}
+{"group": "mixed", "skill": "pptx", "query": "修改PPT第3页"}
+{"group": "mixed", "skill": "pptx", "query": "帮我做一个PowerPoint汇报"}
+{"group": "mixed", "skill": "pptx", "query": "生成一个PPTX"}
+{"group": "mixed", "skill": "pptx", "query": "请编辑review.pptx"}
+{"group": "mixed", "skill": "pptx", "query": "把报告转成PowerPoint"}
+{"group": "mixed", "skill": "pptx", "query": "提取review.pptx的备注"}
+{"group": "mixed", "skill": "pptx", "query": "更新PPT封面"}
+{"group": "mixed", "skill": "pptx", "query": "Make a ＰＰＴＸ from this outline"}
+{"group": "competing", "skill": "archify", "query": "Draw a sequence diagram for my slides"}
+{"group": "competing", "skill": "archify", "query": "Draw an ERD for my PowerPoint deck"}
+{"group": "competing", "skill": "archify", "query": "Make a flowchart for slide five"}
+{"group": "competing", "skill": "archify", "query": "Visualize the architecture for a slide deck"}
+{"group": "competing", "skill": "ajia-learn", "query": "Save this workflow as a skill"}
+{"group": "competing", "skill": "ajia-learn", "query": "Build a reusable skill for my deck workflow"}
+{"group": "competing", "skill": "pptx", "query": "Explain slide 3 in report.pptx"}
+{"group": "competing", "skill": "answer-me-with-html", "query": "Write a one-page HTML explainer for the deck"}
+{"group": "none", "skill": "none", "query": "What is a PPTX file?"}
+{"group": "none", "skill": "none", "query": "What is PowerPoint?"}
+{"group": "none", "skill": "none", "query": "What does PPTX stand for?"}
+{"group": "none", "skill": "none", "query": "Explain the difference between PPTX and PDF"}
+{"group": "none", "skill": "none", "query": "What is a slide deck?"}
+{"group": "none", "skill": "none", "query": "Make this better"}
+{"group": "none", "skill": "none", "query": "Hello"}
+{"group": "none", "skill": "none", "query": "What time is it?"}

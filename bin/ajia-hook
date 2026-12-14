@@ -482,6 +482,9 @@ def main() -> int:
             selected = routed.get("body")
             if isinstance(selected, str) and selected.strip():
                 body = selected
+                base_dir = routed.get("base_dir")
+                if isinstance(base_dir, str) and base_dir:
+                    body = f"Skill directory: {base_dir}\n\n{body}"
 
     if args.host == "hermes":
         state[session_id] = str(turn_id) if turn_id else hashlib.sha256(prompt.encode()).hexdigest()

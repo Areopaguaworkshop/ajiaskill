@@ -203,7 +203,8 @@
         "phrases": [
           "learn this workflow",
           "capture this skill",
-          "save this as a skill"
+          "save this as a skill",
+          "save this workflow as a skill"
         ],
         "keywords": [
           "learn",
@@ -211,7 +212,9 @@
           "workflow",
           "skill"
         ],
-        "regex": []
+        "regex": [
+          "^(?:please )?(?:build|create|write|author) (?:me )?a (?:new |reusable )?skill for\\b"
+        ]
       },
       "examples": {
         "positive": [
@@ -383,6 +386,52 @@
         "max_injections": 1,
         "always_apply": false
       }
+    },
+    "ajia-core/pptx": {
+      "capabilities": [
+        "presentation.powerpoint"
+      ],
+      "triggers": {
+        "phrases": [
+          "use the pptx skill"
+        ],
+        "keywords": [
+          "powerpoint",
+          "pptx",
+          "potx",
+          "slides",
+          "slide deck",
+          "幻灯片"
+        ],
+        "regex": [
+          "^(?:please )?(?:make|create|build|turn|put|convert)\\b[^.!?]*(?:\\bpowerpoint\\b|\\bpptx\\b|\\binto (?:slides|a deck|a presentation)\\b|\\b(?:a|my|the) (?:slide )?deck\\b)",
+          "^(?:please )?(?:edit|update|revise|extract|explain|read|inspect)\\b[^.!?]*(?:\\bpowerpoint\\b|\\b(?:pptx|potx)\\b)",
+          "(?:做成|制作|生成|修改|转成|整理成|提取|更新|编辑).*(?:幻灯片|powerpoint|pptx?)"
+        ]
+      },
+      "examples": {
+        "positive": [
+          "turn my notes into slides",
+          "put these findings into slides",
+          "edit slide 4 in report.pptx",
+          "extract speaker notes from a PowerPoint",
+          "把笔记做成幻灯片",
+          "修改PPT第3页",
+          "生成一个PPTX"
+        ]
+      },
+      "negative_triggers": [
+        {
+          "pattern": "^(?:what (?:is|are|does)|define|explain the difference)\\b.*(?:pptx|potx|powerpoint|slide deck)",
+          "severity": "veto",
+          "unless": "\\.(?:pptx|potx)\\b"
+        },
+        {
+          "pattern": "\\b(?:flowchart|(?:sequence|architecture) diagram|erd|html)\\b.*\\b(?:slides?|deck|powerpoint)\\b",
+          "severity": "veto",
+          "unless": "\\.(?:pptx|potx)\\b"
+        }
+      ]
     },
     "impeccable": {
       "capabilities": [
