@@ -5,14 +5,16 @@
 [![Total Downloads](https://img.shields.io/npm/dt/ajiaskill.svg?style=flat-square)](https://www.npmjs.com/package/ajiaskill)
 
 A local skill platform for coding agents. State the feature or task; the host detects the right core skill and ajiaskill serves it. One catalog, one personal profile, one MCP server, and six hosts share the same setup.
+
 ## Requirements
 
 - Python 3.10 or newer
 - Node.js 20 or newer for the npm package
 - Docker, if you use `ajia sandbox`
+
 ## Installation
 
-Install the CLI, MCP server, and core skills from npm:
+Published on npm as [`ajiaskill`](https://www.npmjs.com/package/ajiaskill). Install the CLI, MCP server, and core skills from npm:
 
 ```bash
 npm install -g ajiaskill
@@ -42,6 +44,7 @@ The installer links each skill into `~/.agents/skills` and `~/.claude/skills`, a
 ```
 
 The uninstaller removes only symlinks that point into this repository.
+
 ## Configuration
 
 Ajiaskill keeps state in `~/.ajia` (override with `AJIA_HOME`); `ajiaskill init` creates the home directory and the default `sources.yaml`. Sources, hosts, routing, and safety policy are configured there as described under [Unified personal settings](#unified-personal-settings).
@@ -54,6 +57,7 @@ Ajiaskill keeps state in `~/.ajia` (override with `AJIA_HOME`); `ajiaskill init`
 | `AJIA_GATE_URL`, `AJIA_GATE_MODEL`, `AJIA_GATE_API_KEY`, `AJIA_GATE_TIMEOUT` | Optional 0-2 model gate for routing; see [Optional 0-2 gate](#optional-0-2-gate) |
 | `AJIA_AUTO_UPDATE`, `AJIA_UPDATE_DRY_RUN`, `AJIA_UPDATE_REGISTRY` | Startup update check controls; see [Updating](#updating) |
 | `AJIA_REVIEW_URL`, `AJIA_LEARN_URL` | Fallback endpoints for host hook review and authoring; see [Host integrations](#host-integrations-optional) |
+
 ## Quick start
 
 ```bash
@@ -65,14 +69,17 @@ ajia route "review this PR" --json --host opencode
 ```
 
 `source sync` indexes the local `ajia-core` source and the foundry. Hermes (`~/.hermes/skills`) is configured but off by default; enable it only if you use Hermes. The 24 remote sources are also off by default.
+
 ## What it does
 
 17 capabilities cover catalog, search and use, MCP and router selection, remote sources, safety scanning, gated promotion, sandboxing, foundry, profiles, and automatic learning. Phase 4 adds automatic learning and host integrations; MCP is the default trigger, and host plugins and hooks are opt-in. The [capabilities page](docs/what-it-does.md) lists each one.
+
 ## Architecture
 
 ![ajiaskill architecture: agent hosts call the MCP server and CLI, which read the catalog, native inventory, and safety gate before promotion into host skill roots](docs/diagrams/ajiaskill-architecture.png)
 
 The [interactive architecture diagram](docs/diagrams/ajiaskill-architecture.html) pans, zooms, and switches themes.
+
 ## Automatic skill detection
 
 You describe the feature or task. You do not name a skill, and you do not wire a command per feature. The host reads the message and detects the skill while you use its features normally.
@@ -100,6 +107,7 @@ If no candidate is safe, the correct result is `none`.
 ![OpenCode skill discovery: OpenCode checks installed skills, the model calls ajia_search, chooses an id, calls ajia_use, and follows the returned body in place](docs/diagrams/opencode-skill-discovery.png)
 
 The [interactive OpenCode skill discovery workflow](docs/diagrams/opencode-skill-discovery.html) shows the same path as a standalone diagram.
+
 ## Unified personal settings
 
 One `~/.ajia` home is shared by every host:
@@ -111,6 +119,7 @@ One `~/.ajia` home is shared by every host:
 - `ajia profile use work` switches the personal policy without reinstalling anything.
 
 The result is one personal setup, not six independent skill collections. The core skills stay the same; the profile changes what is visible, how routing behaves, and which safety rules apply.
+
 ## Router (optional)
 
 The default automatic path is MCP. `ajia route` remains for manual routing, the `ajia-router` fallback skill, and a future deterministic mode.
@@ -182,6 +191,7 @@ ajia search "all" --all --source ajia-core --json
 `--multi` splits a task into clauses, routes each, and returns a de-duplicated skill plan. It is a heuristic, not an LLM decomposer. `--all` returns the full de-duplicated menu, ranked by a local trust proxy: use count, known license, and core source.
 
 The router returns `native` when the host already has the skill, `inject` when it can use a source or core body, `suggest` when ambiguous, and `none` when no match is safe. Search applies a greedy description-similarity filter so near-duplicate results do not fill the list. The primary automatic path is still MCP. `ajia-router` is the manual fallback.
+
 ## Remote backends
 
 ```bash
@@ -206,6 +216,7 @@ python3 bin/ajia source sync pstack
 python3 bin/ajia source enable hermes
 python3 bin/ajia source sync hermes
 ```
+
 ## MCP (default)
 
 MCP is the default trigger on all six hosts. Register it once:
@@ -224,6 +235,7 @@ Each command prints the exact registration command and the trigger policy. The M
 The server sends a trigger policy on `initialize`: diagrams and visual explainers -> `archify`; one-page HTML answers -> `answer-me-with-html`; browser tasks -> `browser-skill`; app verification -> `create-verification-skill`; frontend design -> `impeccable`. The policy is guidance, not injection; the model still decides. Install core skills natively (see `install.sh`) to make them auto-discoverable in the host.
 
 Start a new host session to load `ajia_search` and `ajia_use` if they are not visible yet.
+
 ## Host integrations (optional)
 
 MCP is the default. The installer links skills and the CLI; it does not enable host plugins or hooks. Enable them explicitly:
@@ -237,6 +249,7 @@ ajia setup omp-plugin --install        # OMP extension
 ```
 
 `bin/ajia-hook` supports pre-turn and post-turn review for Codex, Claude, Pi, OMP, and Hermes. The integrations call `ajia route` before a turn, `ajia review` to queue a lesson after it, and `ajia learn` to author the skill. They fail open on timeout or error, and never install a skill without the engine's rubric, dedup, scan, and approval gates. Re-run the same setup command after an upgrade: it replaces its own hook or link in place instead of adding a duplicate. See `adapters/README.md` for per-host caveats.
+
 ## Updating
 
 Core skills ship inside the package, so updating them means updating `ajiaskill` itself.
@@ -264,6 +277,7 @@ new code; skill bodies and the catalog are already current.
 Automatic upgrades mean new skill prose is trusted without the scan/promote
 gate. If that trade-off is wrong for you, set `AJIA_AUTO_UPDATE=0` and use
 `ajia scan` / `ajia promote` for reviewed updates.
+
 ## Safety stack
 
 | Layer | Tool | Gate |
@@ -276,6 +290,7 @@ gate. If that trade-off is wrong for you, set `AJIA_AUTO_UPDATE=0` and use
 | Pin | git SHA, tree hash, lock | Exact bytes; re-scan every change. |
 
 Scanners are triage, not certificates. Pin the exact bytes and re-scan.
+
 ## Scan and promote
 
 ```bash
@@ -294,9 +309,11 @@ Promotion rules:
 - Promoted copies are named `ajia-<skill>` and carry `.ajia-promoted.json`.
 - Replaced copies are backed up under `~/.ajia/backups/`.
 - The lock file is `~/.ajia/ajia.lock.json`.
+
 ## Commands
 
 48 CLI commands in 8 groups cover setup, sources, catalog search and use, routing, remote sources, safety and promotion, profiles, foundry, automatic learning, and memory. The [CLI commands](docs/commands.md) page lists each command with its purpose and an index with counts.
+
 ## Foundry and profiles
 
 The cross-agent foundry is the reliable path:
@@ -329,6 +346,7 @@ ajia profile use work
 A profile selects sources, hosts, router thresholds, and safety policy. The
 default `personal` profile allows every enabled source. The `work` profile is a
 smaller example.
+
 ## Learning runtime (M4)
 
 `ajia review` is the detector. It takes a transcript, or a `--plan` produced by a host model, validates an evidence-backed lesson, and appends it to `~/.ajia/learning/lessons/`. It cannot write a `SKILL.md` or install anything.
@@ -356,9 +374,11 @@ M0 ships the engine, usage ledger, scan, quarantine, backup, ledger, rollback, a
 ![Learning workflow: review queues a lesson, ajia-learn authors a foundry candidate, sync indexes it, ajia use reads it in place, and scan plus promote install it only with approval](docs/diagrams/ajia-learn-workflow.png)
 
 The [interactive learning workflow](docs/diagrams/ajia-learn-workflow.html) traces the same path from user input to a reusable skill.
+
 ## Native-first
 
 `hosts.json` holds the user and project skill roots for all six hosts. `ajia native` scans them, marks ajia-owned symlinks and promoted copies, and reports what is truly native. `ajia search --host` and `ajia route --host` use that inventory. A native skill wins, and the source fallback is refused.
+
 ## Core skills
 
 Workflow and output style:
@@ -386,6 +406,7 @@ Output and interfaces:
 - `pptx` — create, edit, and inspect PowerPoint decks and templates.
 
 The bundled third-party skills keep their upstream notices in `THIRD_PARTY_NOTICES.md`. Some need an external tool: `archify` and `answer-me-with-html` run bundled Node scripts, `impeccable` fetches its engine on first run, and `browser-skill` needs `bsk` and its browser extension.
+
 ## Layout
 
 ```text
@@ -410,6 +431,7 @@ tests/test_ajia.py
 tests/test_opencode_plugin.mjs
 install.sh
 ```
+
 ## Testing
 
 ```bash
@@ -421,6 +443,7 @@ python3 scripts/eval-learning.py
 scripts/test_mcp_hosts.py
 ./install.sh --check
 ```
+
 ## Documentation
 
 - [Capabilities](docs/what-it-does.md)
@@ -429,6 +452,7 @@ scripts/test_mcp_hosts.py
 - [Skill evals](evals/README.md)
 - [Autolearn plan](docs/plans/ajia-learn-autolearn.md)
 - [Natural-language skill matching progress](docs/plans/natural-language-skill-matching-progress.md)
+
 ## License
 
 MIT for the original content. Adapted skills keep their upstream notices in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). See [LICENSE](LICENSE).
