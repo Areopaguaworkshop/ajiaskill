@@ -2,6 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/ajiaskill.svg?style=flat-square)](https://www.npmjs.com/package/ajiaskill)
 [![MIT Licensed](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE)
+[![Total Downloads](https://img.shields.io/npm/dt/ajiaskill.svg?style=flat-square)](https://www.npmjs.com/package/ajiaskill)
 
 A local skill platform for coding agents. State the feature or task; the host detects the right core skill and ajiaskill serves it. One catalog, one personal profile, one MCP server, and six hosts share the same setup.
 ## Requirements
